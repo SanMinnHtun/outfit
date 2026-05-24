@@ -1,3 +1,5 @@
+import type { ActiveOutfit, AiOutfitItem } from '@/types/fitmm-api';
+
 export type Gender = 'male' | 'female';
 
 export type StylePreference = 'streetwear' | 'casual' | 'formal' | 'traditional';
@@ -30,6 +32,7 @@ export interface BodyInfo {
   stylePreference: StylePreference;
   skinTone: SkinTone;
   avatarProfile?: AvatarProfile;
+  photoDataUrl?: string;
 }
 
 export interface SizeRecommendation {
@@ -70,6 +73,10 @@ export interface OutfitRecommendation {
   shoes: ClothingItem;
   score: number;
   reason: string;
+  lookId?: string;
+  matchPercentage?: number;
+  totalPriceMMK?: number;
+  items?: AiOutfitItem[];
 }
 
 export interface UserState {
@@ -78,4 +85,8 @@ export interface UserState {
   selectedOutfit: OutfitRecommendation | null;
   bodyType: BodyType | null;
   recommendedSize: string | null;
+  curationMessage: string | null;
+  activeOutfit: ActiveOutfit | null;
+  isGenerating: boolean;
+  generationError: string | null;
 }

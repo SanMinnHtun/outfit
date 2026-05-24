@@ -30,14 +30,19 @@ export default function InputPage() {
   const [skinTone, setSkinTone] = useState<SkinTone>('warm');
   const [photoPreview, setPhotoPreview] = useState<string | undefined>();
   const [photoName, setPhotoName] = useState<string | undefined>();
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   const handlePhotoUpload = (file?: File) => {
     if (!file) return;
+    setCameraError(null);
 
     const reader = new FileReader();
     reader.onload = () => {
       setPhotoPreview(String(reader.result));
-      setPhotoName(file.name);
+      setPhotoName(file.name || 'camera-capture.jpg');
+    };
+    reader.onerror = () => {
+      setCameraError('Could not read the selected image. Try another photo.');
     };
     reader.readAsDataURL(file);
   };
@@ -49,6 +54,7 @@ export default function InputPage() {
       gender,
       stylePreference: style,
       skinTone,
+      photoDataUrl: photoPreview,
       avatarProfile: generateAvatarProfile({
         gender,
         style,
@@ -232,43 +238,60 @@ export default function InputPage() {
               ))}
             </div>
 
-            {/* Photo Upload */}
-            <div className="mt-8">
-              <label className="text-sm text-text-secondary mb-3 block">Avatar Reference</label>
-              <label className="block border border-dashed border-border rounded-xl p-4 hover:border-gold/40 hover:bg-gold/5 transition-colors cursor-pointer">
+            {/* Live camera + gallery upload */}
+            <div className="mt-8 space-y-3">
+              <label className="text-sm text-text-secondary mb-1 block">Live Camera Capture</label>
+              <label className="block border border-dashed border-gold/30 rounded-xl p-4 hover:border-gold/50 hover:bg-gold/5 transition-colors cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  className="sr-only"
+                  onChange={(event) => handlePhotoUpload(event.target.files?.[0])}
+                />
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-lg bg-surface-3 overflow-hidden border border-gold/20 flex items-center justify-center shrink-0">
+                    {photoPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photoPreview} alt="Camera capture preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-gold">
+                        <path d="M6.75 4.5h10.5l1.5 2.25H19.5a2.25 2.25 0 012.25 2.25v9.75A2.25 2.25 0 0119.5 21h-15a2.25 2.25 0 01-2.25-2.25V9A2.25 2.25 0 014.5 6.75h1.5L6.75 4.5z" />
+                        <circle cx="12" cy="13.5" r="3.25" />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="min-w-0 text-left">
+                    <div className="text-sm font-semibold text-text-primary truncate">
+                      {photoName ?? 'Open front camera'}
+                    </div>
+                    <div className="text-xs text-text-muted mt-1">
+                      {photoPreview ? 'Capture ready for AI styling' : 'Uses device camera on mobile; file picker on desktop'}
+                    </div>
+                  </div>
+                  <div className="ml-auto w-9 h-9 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center text-gold">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M3 7h4l2-3h6l2 3h4v12H3V7z" />
+                      <circle cx="12" cy="13" r="3.25" />
+                    </svg>
+                  </div>
+                </div>
+              </label>
+
+              <label className="text-sm text-text-secondary block">Or upload from gallery</label>
+              <label className="block border border-dashed border-border rounded-xl px-4 py-3 hover:border-gold/30 transition-colors cursor-pointer text-sm text-text-secondary">
                 <input
                   type="file"
                   accept="image/*"
                   className="sr-only"
                   onChange={(event) => handlePhotoUpload(event.target.files?.[0])}
                 />
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-lg bg-surface-3 overflow-hidden border border-white/5 flex items-center justify-center shrink-0">
-                    {photoPreview ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={photoPreview} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-gold">
-                        <path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                        <path d="M4.5 20.25a8.25 8.25 0 1115 0" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className="min-w-0 text-left">
-                    <div className="text-sm font-semibold text-text-primary truncate">
-                      {photoName ?? 'Upload face photo'}
-                    </div>
-                    <div className="text-xs text-text-muted mt-1">
-                      {photoPreview ? 'Photo AI profile ready' : 'Face shape, hair and tone matching'}
-                    </div>
-                  </div>
-                  <div className="ml-auto w-9 h-9 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center text-gold">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </div>
-                </div>
+                Choose an existing photo
               </label>
+
+              {cameraError && (
+                <p className="text-xs text-red-300/90">{cameraError}</p>
+              )}
             </div>
           </motion.div>
         </div>
